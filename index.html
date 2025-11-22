@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Day in a Different Decade</title>
+    
+    <!-- React & ReactDOM (Production) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Righteous', cursive; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Mystery Card Hover Effect */
+        .mystery-card:hover .mystery-cover { opacity: 0; pointer-events: none; }
+        .mystery-card:hover img { transform: scale(1.1); }
+        
+        /* Video Thumbnail Hover */
+        .video-box:hover { transform: scale(1.02); }
+
+        /* Accordion Styles */
+        .accordion-content { transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out; overflow: hidden; }
+        .accordion-open { max-height: 2000px; opacity: 1; }
+        .accordion-closed { max-height: 0; opacity: 0; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 p-6">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- ICONS ---
+        const Icon = ({ d, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d={d} />
+            </svg>
+        );
+
+        // Simple SVG Components for UI
+        const Icons = {
+            Eye: () => <Icon d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />,
+            Search: () => <Icon d="m21 21-4.3-4.3 M11 17a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z" />,
+            Pen: () => <Icon d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />,
+            Check: () => <Icon d="M20 6 9 17 4 12" />,
+            Play: () => <svg className="w-12 h-12 text-white fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>,
+            History: () => <Icon d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5 M12 7v5l4 2" />,
+            Alert: () => <Icon d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z M12 9v4 M12 17h.01" />,
+            Rotate: () => <Icon d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5" />,
+            CheckCircle: () => <Icon d="M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4 12 14.01 9 11.01" />,
+            Mic: () => <Icon d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v3" />,
+            Speaker: () => <Icon d="M11 5 6 9H2v6h4l5 4V5z M15.54 8.46a5 5 0 0 1 0 7.07 M19.07 4.93a10 10 0 0 1 0 14.14" />,
+            ChevronDown: () => <Icon d="m6 9 6 6 6-6" />,
+            ChevronUp: () => <Icon d="m18 15-6-6-6 6" />,
+            Help: () => <Icon d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3 M12 17h.01" />
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('mystery');
+            
+            // --- EDIT IMAGES HERE ---
+            const imageLinks = {
+                // 1. The Mystery Object Images
+                walkman: "https://image.hurimg.com/i/hurriyet/90/750x422/5d1db0b67af50711f811f808.jpg",
+                floppy: "https://upload.wikimedia.org/wikipedia/commons/a/aa/Floppy_disk_2009_G1.jpg",
+                phone: "https://www.acmebrooklyn.com/wp-content/uploads/2025/06/TE010-1025x1280.jpg",
+                vhs: "https://cdn.hswstatic.com/gif/now-350172fb-cbb6-49b4-bbf5-da2422122ec8-1210-680.jpg",
+                map: "https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=600&q=80",
+                typewriter: "https://media.hswstatic.com/eyJidWNrZXQiOiJjb250ZW50Lmhzd3N0YXRpYy5jb20iLCJrZXkiOiJnaWZcL2dldHR5aW1hZ2VzLTkwNjAyOTMzOC5qcGciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOiIxMjAwIn19fQ==",
+
+                // Mission (Accordion) Images
+                gA_silentMovies: "https://cdn.britannica.com/50/90550-050-B7EBB04E/Charlie-Chaplin-City-Lights-Harry-Myers.jpg",
+                gA_radio: "https://media.wired.com/photos/5933dd3486599a3834f7cc31/master/w_660,h_423,c_limit/radio.jpg",
+                gA_jazz: "https://upload.wikimedia.org/wikipedia/commons/2/26/CarterAndKingJazzingOrchestra.jpg",
+
+                gB_rock: "https://clickamericana.com/wp-content/uploads/Rock-n-roll-music-in-the-1950s.jpg",
+                gB_drivein: "https://smileypete.com/downloads/12194/download/drivein2.jpg?cb=c44fade6b9b6eccaa556d6dbd5be4e11&w=666&h=",
+                gB_diner: "https://t4.ftcdn.net/jpg/04/00/24/21/360_F_400242175_mGyxUxVK1lutzQyr8lZbkPAs0SEhEZ9r.jpg",
+
+                gC_moon: "https://images.unsplash.com/photo-1541873676-a18131494184?auto=format&fit=crop&w=800&q=80",
+                gC_beatles: "https://cdn.britannica.com/34/101934-050-B182738E/The-Beatles-Ed-Sullivan-Show-foreground-George-February-9-1964.jpg",
+                gC_hippie: "https://cdn.britannica.com/43/195543-138-C2A29479/flowers-peace-symbol-love-hippie-movement.jpg?w=800&h=450&c=crop",
+
+                gD_disco: "https://s3.amazonaws.com/insomniac-hello-staging/hello-staging/wp-content/uploads/2017/11/17193920/SecretHistoryDiscoBalls_1977-705x470.jpg",
+                gD_starwars: "https://clickamericana.com/wp-content/uploads/Vintage-Star-Wars-movie-poster-from-1977-1.jpg",
+                gD_fashion: "https://www.fashionabc.org/wp-content/uploads/2025/03/d210dd87thumbnail.jpeg",
+
+                gE_mtv: "https://flashbak.com/wp-content/uploads/2014/07/mtv.jpg",
+                gE_arcade: "https://www.themenscave.sg/wp-content/uploads/2021/10/17B-3-1-1.jpg",
+                gE_walkman: "https://image.hurimg.com/i/hurriyet/90/750x422/5d1db0b67af50711f811f808.jpg",
+
+                gF_internet: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80",
+                gF_gameboy: "https://i.ytimg.com/vi/7jYpiFBAAew/maxresdefault.jpg",
+                gF_grunge: "https://www.rollingstone.com/wp-content/uploads/2019/04/nevermind-album-podcast.jpg?w=1581&h=1054&crop=1",
+
+                gG_flip: "https://www.acmebrooklyn.com/wp-content/uploads/2025/06/TE010-1025x1280.jpg",
+                gG_social: "https://miro.medium.com/1*elMMHv8iKVukwUcojGARxQ.jpeg",
+                gG_mp3: "https://i5.walmartimages.com/seo/Pre-Owned-Apple-iPod-Nano-4th-Gen-8GB-Blue-MP3-Player_4023f2bd-90e0-470b-ae1b-72cc729a4895.d87da9176b407747c420d2a3005c5134.png"
+            };
+
+            const navItems = [
+                { id: 'mystery', label: '1. Mystery Objects', icon: <Icons.Eye /> },
+                { id: 'mission', label: '2. Your Mission', icon: <Icons.Search /> },
+                { id: 'scripting', label: '3. Scripting', icon: <Icons.Pen /> },
+                { id: 'grammar', label: '4. Toolkit', icon: <Icons.CheckCircle /> }
+            ];
+
+            // DATA FOR ACCORDIONS (No 'used to', 'would', 'get/be used to')
+            const missionData = [
+                {
+                    decade: "1920s", group: "Group A", color: "bg-stone-800", textColor: "text-stone-800",
+                    items: [
+                        { 
+                            title: "Silent Movies", 
+                            img: imageLinks.gA_silentMovies, 
+                            text: "In the 1920s, cinema technology was in its early stages, and 'talkies' did not exist yet. Motion pictures lacked synchronized recorded dialogue, meaning audiences never heard the actors speak. Instead, it was standard practice for people to read title cards on the screen to follow the plot or conversation. To create atmosphere, movie theaters employed live musicians; small town theaters typically had a single piano player improvising music, while large city palaces boasted full orchestras. The acting style was incredibly physical, relying on exaggerated facial expressions to convey emotion without words. Unlike today's casual viewing, going to the movies was a formal event where people dressed up. Viewers found it normal to focus entirely on visual cues without spoken language. It required significant adjustment for older audiences to accept sound when it finally arrived!"
+                        },
+                        { 
+                            title: "Radio Broadcasts", 
+                            img: imageLinks.gA_radio, 
+                            text: "Before television became common, the radio was the absolute centerpiece of the living room. Families gathered around a large wooden console every evening to listen to programs together, much like we watch Netflix today. They listened to variety shows, comedies, and intense dramas like 'The Shadow'. Because there were no visuals, listeners relied entirely on their imaginations to visualize the characters, costumes, and settings based solely on sound effects and voice acting. It was a communal activity where the news and entertainment of the world came through sound waves into the home. Back then, it was standard to schedule your entire evening around a specific radio broadcast time. Unlike the on-demand streaming of today, if you missed the show, you missed it forever. Modern teens might find it difficult to tolerate listening without seeing anything."
+                        },
+                        { 
+                            title: "Jazz Music", 
+                            img: imageLinks.gA_jazz, 
+                            text: "The 1920s is often called the Jazz Age, a period of major cultural shifts. This musical style originated in African American communities in New Orleans and spread rapidly to major cities like Chicago and New York. It was energetic, improvisational, and rebellious compared to the classical and folk music of the past. Young people flocked to dance halls to dance the Charleston and the Lindy Hop, movements that older generations found shocking and scandalous. The music represented a break from tradition and a move towards a modern, faster-paced lifestyle. Musicians frequently played in speakeasies (illegal bars) during Prohibition, adding to the allure. Unlike today, where we stream music instantly, people went out to hear it live or bought fragile records. It required time for mainstream society to accept the syncopated rhythms and the idea of music as a form of wild, unscripted expression."
+                        }
+                    ]
+                },
+                {
+                    decade: "1950s", group: "Group B", color: "bg-pink-500", textColor: "text-pink-600",
+                    items: [
+                        { 
+                            title: "Rock n' Roll", 
+                            img: imageLinks.gB_rock, 
+                            text: "The 1950s saw the explosion of Rock n' Roll, a genre that blended rhythm and blues with country music. Artists like Elvis Presley and Chuck Berry became massive stars, changing the cultural landscape forever. The music featured loud electric guitars and a strong backbeat that made it perfect for dancing. Teenagers listened to it on jukeboxes and portable radios, loving the energy and the rebellious spirit it represented. Many parents found it shocking and loud, often banning it from their homes because such aggressive sounds were unfamiliar to them. Concerts became high-energy events where fans screamed and danced in the aisles. Unlike today's digital playlists where we skip songs instantly, teens purchased vinyl records (45s) to hear their favorite songs on repeat. It required a whole generation to accept this new, loud youth culture."
+                        },
+                        { 
+                            title: "Drive-in Movies", 
+                            img: imageLinks.gB_drivein, 
+                            text: "The drive-in theater was a hugely popular destination in the 1950s and an icon of American culture. Instead of sitting in a theater building, people drove their cars into a large parking lot facing a massive outdoor screen. They paid an entry fee and hooked a small metal speaker onto their car window to hear the movie audio. It offered privacy and comfort, allowing families to bring babies without worrying about noise, and allowing teenagers to go on dates in their cars away from parental supervision. Concession stands sold popcorn and soda, and the experience was as much about socializing as it was about the film. Watching movies outdoors is rare today, but back then, it was the ultimate Friday night activity. Families often dressed in pajamas and brought blankets, making it a cozy event."
+                        },
+                        { 
+                            title: "Diners", 
+                            img: imageLinks.gB_diner, 
+                            text: "The diner was the ultimate social hub for teenagers in the 50s. These restaurants often featured chrome exteriors, bright neon signs, and black-and-white checkered floors. Young people gathered there after school to drink milkshakes, eat burgers, and play songs on the jukebox for a nickel. It was a place to see and be seen. The atmosphere was casual and lively, serving as a safe space for youth culture to flourish away from home and school. Unlike the fast food drive-thrus common today, diners were sit-down establishments where socializing was the main goal. Teens often spent hours there just talking and flirting. Back then, it was standard to have a specific 'hangout' spot where everyone knew they could find their friends without needing to text them first."
+                        }
+                    ]
+                },
+                {
+                    decade: "1960s", group: "Group C", color: "bg-yellow-500", textColor: "text-yellow-600",
+                    items: [
+                        { 
+                            title: "Moon Landing", 
+                            img: imageLinks.gC_moon, 
+                            text: "In July 1969, the world effectively stopped to watch a historic event. Millions of families gathered around grainy black-and-white television sets to witness the Apollo 11 mission. They watched with bated breath as Neil Armstrong descended the ladder and became the first human to step onto the lunar surface. It was a moment of global unity and technological wonder that defined the decade. People felt that anything was possible, and space exploration became a central theme in culture, toys, and dreams for the future. High-definition video from space is standard now on our phones, but back then, seeing a fuzzy, ghostly image of a man on the moon was a miracle that people talked about for years. It was difficult for many to comprehend the idea that humans were actually walking on another world."
+                        },
+                        { 
+                            title: "The Beatles", 
+                            img: imageLinks.gC_beatles, 
+                            text: "The 'British Invasion' changed music forever in the 60s. When The Beatles arrived in America, they sparked a phenomenon known as Beatlemania. Fans, mostly young women, screamed so loudly at concerts that the band could barely hear themselves play their instruments. Their hairstyles (the 'mop top') and matching suits influenced fashion immediately. Their music evolved from simple pop love songs to complex, psychedelic rock, influencing how young people thought about art, peace, and society. Unlike modern bands that interact on social media daily, fans joined fan clubs and waited for radio interviews to hear from their idols. It was a time of intense fandom that the world hadn't seen before, and older adults struggled to accept the hysteria."
+                        },
+                        { 
+                            title: "Hippie Fashion", 
+                            img: imageLinks.gC_hippie, 
+                            text: "The counter-culture movement brought a radical change in style during the late 60s. Rejecting the strict suits, ties, and stiff dresses of the 50s, young people began wearing loose, colorful clothing. Tie-dye shirts, bell-bottom jeans, and floral patterns became symbols of peace and freedom. Both men and women grew their hair long and wore headbands. This fashion was a statement against consumerism and war, emphasizing natural materials and individual expression over uniformity. It required time for older generations to accept seeing men with long hair and women in casual, flowy clothes. Back then, it was standard for schools to have strict dress codes that banned these styles, creating conflict between generations."
+                        }
+                    ]
+                },
+                {
+                    decade: "1970s", group: "Group D", color: "bg-purple-600", textColor: "text-purple-600",
+                    items: [
+                        { 
+                            title: "Disco Music", 
+                            img: imageLinks.gD_disco, 
+                            text: "Disco was the defining sound of the 70s nightlife. It featured a steady 'four-on-the-floor' beat, orchestral sections, and funky basslines that compelled people to dance. Discotheques were clubs dedicated entirely to dancing, complete with flashing lights and the iconic disco ball. People dressed in polyester suits, platform shoes, and shiny fabrics to catch the light. It was a time of escapism and glamour on the dance floor, where the DJ was the star of the night. Unlike the casual club wear common today, people back then dressed up extravagantly just to go dancing. It was a culture of excess and energy. However, not everyone loved it; rock fans frequently protested against disco, finding it too artificial."
+                        },
+                        { 
+                            title: "Star Wars (1977)", 
+                            img: imageLinks.gD_starwars, 
+                            text: "When Star Wars was released in 1977, it changed cinema forever. Before this, science fiction was often considered cheap or silly B-movies. George Lucas created a massive, realistic universe with groundbreaking special effects that looked real. Lines stretched around city blocks as people waited hours to see it, sometimes multiple times in the same week. It wasn't just a movie; it became a massive cultural phenomenon with toys, lunchboxes, and posters everywhere. It introduced the concept of the 'summer blockbuster' movie event. Audiences had to adapt to a new level of visual spectacle and sound design that had never existed before. Unlike today's streaming premieres, being at the theater was essential to be part of the conversation."
+                        },
+                        { 
+                            title: "Bell-Bottoms", 
+                            img: imageLinks.gD_fashion, 
+                            text: "Fashion in the 70s was defined by a unique silhouette. Bell-bottoms were pants that were tight at the thighs but flared out widely from the knee down. They were worn by everyone—men, women, and children. Often made of denim or corduroy, they were paired with wide-collared shirts and platform shoes. This style represented a continuation of the relaxed, expressive fashion that began in the late 60s. Unlike the skinny jeans or sweatpants seen today, pants back then occupied a lot of space! It might be hard for us to manage walking in such wide fabric without tripping, but for people in the 70s, it was the height of cool."
+                        }
+                    ]
+                },
+                {
+                    decade: "1980s", group: "Group E", color: "bg-blue-500", textColor: "text-blue-600",
+                    items: [
+                        { 
+                            title: "MTV & Music Videos", 
+                            img: imageLinks.gE_mtv, 
+                            text: "In 1981, MTV (Music Television) launched, and it revolutionized the music industry. For the first time, music was a visual medium 24 hours a day. Artists couldn't just sound good; they had to look unique and produce creative short films for their songs. Teenagers came home from school and sat in front of the TV for hours just watching music videos. It launched the careers of superstars like Michael Jackson and Madonna, who understood the power of image. Back then, it was standard to discover new music by watching TV, whereas today streaming algorithms suggest songs for us. It required time for older bands to accept the idea that they needed to act in videos to sell records."
+                        },
+                        { 
+                            title: "Arcade Games", 
+                            img: imageLinks.gE_arcade, 
+                            text: "Before home consoles were powerful, the best video games were in arcades. These were dark, loud rooms filled with large cabinets. Kids brought pockets full of quarters to play games like Pac-Man, Space Invaders, and Street Fighter. It was a social space where players competed for the 'High Score,' entering their initials for bragging rights. The arcade was a primary hangout spot for youth, full of electronic sounds and neon lights. We would find it hard to imagine paying per life today, as purchasing a game once and playing it forever at home is now the norm. Back then, running out of coins meant your game was over, so skill was essential!"
+                        },
+                        { 
+                            title: "The Walkman", 
+                            img: imageLinks.gE_walkman, 
+                            text: "The Sony Walkman changed how people consumed music. Before this invention, listening to music was a stationary activity done at home or in a car. The Walkman allowed people to carry their cassette tapes and listen privately anywhere using lightweight headphones. It created a 'personal soundtrack' for life. Joggers, commuters, and students isolated themselves from the world, a concept that was entirely new and somewhat controversial at the time. People had to adapt to seeing others wearing headphones in public. Unlike today's digital music where we have thousands of songs, flipping the tape over to hear the other side and carrying extra batteries were necessary parts of the experience."
+                        }
+                    ]
+                },
+                {
+                    decade: "1990s", group: "Group F", color: "bg-emerald-500", textColor: "text-emerald-600",
+                    items: [
+                        { 
+                            title: "The Early Internet", 
+                            img: imageLinks.gF_internet, 
+                            text: "In the 90s, connecting to the internet was an event, not a constant state. Computers used 'dial-up' modems that used the landline telephone wire. To get online, you had to endure a series of loud screeches and beeps. While you were online, no one could call your house; they would get a busy signal. Websites took minutes to load image by image. There was no social media, only simple chat rooms and email. It was a magical but frustratingly slow gateway to information. Instant high-speed wifi is normal now, so we would find it difficult to tolerate waiting minutes for a single page to load. Back then, patience was a requirement for digital life."
+                        },
+                        { 
+                            title: "Game Boy", 
+                            img: imageLinks.gF_gameboy, 
+                            text: "Nintendo's Game Boy brought video games out of the living room and into the car, the school bus, and the playground. It had a monochromatic green-and-black screen that wasn't backlit, meaning you couldn't play in the dark without an external light accessory. Kids carried cartridges for games like Tetris and Pokémon in their pockets. It ran on AA batteries that ran out quickly, forcing players to constantly ask their parents for more. It was the first true success in portable gaming. Unlike the bright, high-resolution touchscreens common today, squinting to see the screen and pressing physical buttons were necessary. We would find the graphics very simple today, but back then it was amazing."
+                        },
+                        { 
+                            title: "Grunge Music", 
+                            img: imageLinks.gF_grunge, 
+                            text: "Coming out of Seattle, Grunge was a reaction against the polished pop and glam metal of the 80s. Bands like Nirvana and Pearl Jam played raw, distorted rock music with introspective and often sad lyrics. The fashion matched the sound: unkempt hair, flannel shirts, ripped jeans, and combat boots. It was an anti-fashion statement that ironically became a massive fashion trend. It represented a cynical, authentic attitude that defined the early 90s youth. Teens felt that this music understood their angst in a way pop music didn't. It required time for the mainstream media to acclimate to this rougher, less polished look and sound appearing on MTV."
+                        }
+                    ]
+                },
+                {
+                    decade: "2000s", group: "Group G", color: "bg-red-500", textColor: "text-red-600",
+                    items: [
+                        { 
+                            title: "Flip Phones", 
+                            img: imageLinks.gG_flip, 
+                            text: "Before smartphones, the flip phone was the ultimate cool device. Phones like the Motorola Razr were thin and stylish. You answered a call by snapping the phone open and ended it by snapping it shut—a very satisfying gesture that people loved. Texting was difficult because you had to press number keys multiple times to get a single letter (T9 typing). Cameras were terrible quality, and there were no apps stores. They were strictly for calling and simple texts. Having a powerful computer in our pocket is standard now, so it would be difficult to adapt to a phone that only makes calls and takes blurry photos. Back then, battery life lasted for days, which is something we definitely find unfamiliar now!"
+                        },
+                        { 
+                            title: "MySpace", 
+                            img: imageLinks.gG_social, 
+                            text: "Before Facebook and Instagram took over, MySpace was the king of social media. Users customized their profiles using HTML code, adding glittery backgrounds, auto-playing songs, and custom layouts. A major feature was the 'Top 8' friends list, where you publicly ranked your best friends, which often caused drama in real life. It was the first time many people curated a digital identity and connected with strangers online based on music taste. People spent hours coding their profiles to look perfect. Customizing social media layouts is rare today, as modern apps look the same for everyone. It required time for parents to accept the idea of their kids having online profiles."
+                        },
+                        { 
+                            title: "MP3 Players", 
+                            img: imageLinks.gG_mp3, 
+                            text: "The launch of the iPod and other MP3 players changed music portability forever. Instead of carrying a dozen CDs in a heavy case, you could have '1,000 songs in your pocket.' You navigated using a physical click wheel. Music was often ripped from CDs onto a computer or bought digitally for 99 cents. The iconic white earbuds became a status symbol. It marked the transition from physical music media to purely digital files. Syncing our devices to a computer with a cable to update our music was mandatory, something that is uncommon in the age of wireless streaming. It was a revolutionary step towards the digital world we live in today."
+                        }
+                    ]
+                }
+            ];
+
+            return (
+                <div className="container">
+                    {/* Header */}
+                    <header className="header text-center mb-8">
+                        <h1><span className="header-gradient">TIME TRAVEL</span> LAB</h1>
+                        <p className="subtitle">Unit 3: Past Habits & Adaptation</p>
+                    </header>
+
+                    {/* Video - Direct Link Button */}
+                    <a 
+                        href="https://www.youtube.com/watch?v=9VrHlOpgPIM&t=105s" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="block w-full max-w-3xl mx-auto mb-12 bg-black rounded-2xl overflow-hidden shadow-2xl border-4 border-white video-box group"
+                    >
+                        <div className="relative h-64 bg-gradient-to-tr from-indigo-900 to-purple-900 flex flex-col items-center justify-center text-white">
+                            <div className="w-20 h-20 bg-red-500 rounded-full flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform">
+                                <Icons.Play />
+                            </div>
+                            <span className="text-2xl font-bold">WATCH: Then vs. Now (YouTube)</span>
+                            <span className="text-indigo-200 text-sm mt-2">Click to open video in new tab</span>
+                        </div>
+                        <div className="bg-indigo-900 text-white p-3 text-center font-bold tracking-widest text-sm">
+                            INSPIRATION STATION: LIFE BEFORE THE INTERNET
+                        </div>
+                    </a>
+
+                    {/* Nav */}
+                    <div className="nav-container flex justify-center flex-wrap gap-3 mb-10">
+                        {navItems.map(item => (
+                            <button
+                                key={item.id}
+                                onClick={() => setActiveTab(item.id)}
+                                className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-all duration-200 shadow-sm ${
+                                    activeTab === item.id 
+                                    ? 'bg-indigo-600 text-white shadow-indigo-200 scale-105 shadow-lg' 
+                                    : 'bg-white text-slate-600 hover:bg-indigo-50'
+                                }`}
+                            >
+                                {item.icon}
+                                <span>{item.label}</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Main Content Box */}
+                    <div className="bg-white rounded-3xl shadow-xl border border-slate-100 p-8 min-h-[500px]">
+                        
+                        {/* TAB 1: MYSTERY */}
+                        {activeTab === 'mystery' && (
+                            <div className="animate-fade-in">
+                                <div className="text-center mb-10">
+                                    <h2 className="text-3xl font-bold text-slate-800 mb-2">Artifacts from the Past</h2>
+                                    <p className="text-slate-500">Hover over the cards to reveal their secrets!</p>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    <MysteryCard title="The Walkman" label="AUDIO" color="text-indigo-500" img={imageLinks.walkman} desc={<>We <span className="text-yellow-500 font-bold">used to listen</span> to tapes.</>} />
+                                    <MysteryCard title="Floppy Disk" label="STORAGE" color="text-pink-500" img={imageLinks.floppy} desc={<>We <span className="text-yellow-500 font-bold">would save</span> 1.4MB max!</>} />
+                                    <MysteryCard title="Rotary Phone" label="PHONE" color="text-emerald-500" img={imageLinks.phone} desc={<>We <span className="text-yellow-500 font-bold">weren't used to</span> texting.</>} />
+                                    <MysteryCard title="VHS Tape" label="MOVIES" color="text-orange-500" img={imageLinks.vhs} desc={<>"Be kind, rewind!"</>} />
+                                    <MysteryCard title="Paper Map" label="GPS" color="text-blue-500" img={imageLinks.map} desc={<>We <span className="text-yellow-500 font-bold">got used to</span> reading maps.</>} />
+                                    <MysteryCard title="Typewriter" label="WRITING" color="text-red-500" img={imageLinks.typewriter} desc={<>No delete button!</>} />
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TAB 2: MISSION */}
+                        {activeTab === 'mission' && (
+                            <div className="animate-fade-in max-w-4xl mx-auto">
+                                {/* Big Question Banner */}
+                                <div className="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-2xl p-8 text-center text-white mb-8 shadow-lg transform hover:scale-[1.01] transition-transform">
+                                    <div className="flex justify-center mb-4">
+                                        <Icons.Help className="w-12 h-12 text-yellow-300" />
+                                    </div>
+                                    <h2 className="text-3xl font-bold mb-2 font-righteous">BIG QUESTION</h2>
+                                    <p className="text-xl font-semibold mb-4">Which era would you like to live in if you had the chance?</p>
+                                    <div className="bg-white/20 inline-block px-4 py-2 rounded-full text-sm font-bold backdrop-blur-sm">
+                                        We will find the answer at the end of your presentations!
+                                    </div>
+                                </div>
+
+                                <div className="alert-box">
+                                    <h2 className="text-xl font-bold text-yellow-800 mb-2 flex items-center">
+                                        <span className="mr-2">🔍</span> MISSION PROTOCOL
+                                    </h2>
+                                    <div className="text-yellow-900 text-lg">
+                                        <p className="mb-2"><strong>Group Size:</strong> 3 Students per group.</p>
+                                        <p className="mb-2"><strong>Instructions:</strong> Each group picks <strong>ONE decade</strong>.</p>
+                                        <p>Inside your decade, each student picks <strong>ONE different item</strong>. Click the item to read about it, then write <strong>4 sentences</strong> about it (using all 4 grammar structures from the Scripting Lab).</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="space-y-4">
+                                    {missionData.map((groupData, index) => (
+                                        <GroupAccordion key={index} data={groupData} />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TAB 3: SCRIPTING */}
+                        {activeTab === 'scripting' && (
+                            <div className="animate-fade-in max-w-3xl mx-auto">
+                                <h2 className="text-2xl font-bold text-center mb-2 text-slate-800">Scripting Lab</h2>
+                                <p className="text-center text-slate-500 mb-8">Use these sentence starters to build your presentation.</p>
+
+                                <div className="space-y-4">
+                                    <ScriptCard title="Past Habit (State/Action)" color="border-yellow-500" badgeColor="text-yellow-600" bg="bg-yellow-50">
+                                        "In the 80s, teens <span className="font-bold bg-yellow-100 px-1 rounded text-yellow-800">used to listen</span> to music on a Walkman."
+                                    </ScriptCard>
+                                    <ScriptCard title="Repeated Action (Nostalgia)" color="border-orange-500" badgeColor="text-orange-600" bg="bg-orange-50">
+                                        "They <span className="font-bold bg-orange-100 px-1 rounded text-orange-800">would make</span> mixtapes for their friends."
+                                    </ScriptCard>
+                                    <ScriptCard title="Past Familiarity (Negative)" color="border-blue-500" badgeColor="text-blue-600" bg="bg-blue-50">
+                                        "They <span className="font-bold bg-blue-100 px-1 rounded text-blue-800">weren't used to having</span> a phone in their pocket."
+                                    </ScriptCard>
+                                    <ScriptCard title="Adaptation (Process)" color="border-green-500" badgeColor="text-green-600" bg="bg-green-50">
+                                        "If we went back, we'd have to <span className="font-bold bg-green-100 px-1 rounded text-green-800">get used to looking</span> at maps."
+                                    </ScriptCard>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TAB 4: TOOLKIT */}
+                        {activeTab === 'grammar' && (
+                            <div className="animate-fade-in max-w-5xl mx-auto">
+                                <div className="text-center mb-8">
+                                    <h2 className="text-3xl font-bold text-slate-800 mb-2">Presentation Toolkit</h2>
+                                    <p className="text-slate-500">Use these formulas to build perfect sentences.</p>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {/* Dark Card */}
+                                    <div className="grammar-box-dark">
+                                        <div className="grammar-header border-b border-slate-700 pb-4 mb-4 text-xl font-bold text-yellow-400">
+                                            1. THE PAST <span className="text-sm font-normal text-slate-400 ml-2">(Things that changed)</span>
+                                        </div>
+                                        
+                                        <div className="mb-8">
+                                            <h4 className="font-bold text-lg mb-2 text-white">Used to + Verb</h4>
+                                            <span className="grammar-formula">Subject + used to + base verb</span>
+                                            <p className="text-slate-400 text-sm mt-2 mb-2">For past states & actions that stopped.</p>
+                                            <div className="grammar-example">"They <strong>used to have</strong> giant phones."</div>
+                                        </div>
+
+                                        <div>
+                                            <h4 className="font-bold text-lg mb-2 text-white">Would + Verb</h4>
+                                            <span className="grammar-formula">Subject + would + base verb</span>
+                                            <p className="text-slate-400 text-sm mt-2 mb-2">Use for: Repeated Actions ONLY.</p>
+                                            <div className="grammar-example">"Every Saturday, we <strong>would go</strong> to the arcade."</div>
+                                            <div className="mt-3 flex items-start text-red-400 text-sm bg-red-900/20 p-2 rounded">
+                                                <span className="mr-2 font-bold"><Icons.Alert className="w-4 h-4"/></span> 
+                                                State Verbs (be, have, love) = NO "would"
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Light Card */}
+                                    <div className="grammar-box-light">
+                                        <div className="grammar-header border-b border-slate-200 pb-4 mb-4 text-xl font-bold text-indigo-600">
+                                            2. ADAPTATION <span className="text-sm font-normal text-slate-400 ml-2">(New/Normal)</span>
+                                        </div>
+                                        
+                                        <div className="mb-8">
+                                            <h4 className="font-bold text-lg mb-2 text-slate-800">Be used to + -ing</h4>
+                                            <span className="grammar-formula bg-indigo-50 text-indigo-800">Subject + be used to + verb-ing</span>
+                                            <p className="text-slate-500 text-sm mt-2 mb-2">Meaning: It is normal/easy now.</p>
+                                            <div className="grammar-example border-l-indigo-300">"Teens <strong>aren't used to waiting</strong> for internet."</div>
+                                        </div>
+
+                                        <div>
+                                            <h4 className="font-bold text-lg mb-2 text-slate-800">Get used to + -ing</h4>
+                                            <span className="grammar-formula bg-indigo-50 text-indigo-800">Subject + get used to + verb-ing</span>
+                                            <p className="text-slate-500 text-sm mt-2 mb-2">Meaning: The process of learning.</p>
+                                            <div className="grammar-example border-l-indigo-300">"People had to <strong>get used to typing</strong> on screens."</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Presentation Helpers */}
+                                <div className="mt-8 bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+                                    <h3 className="text-center text-xl font-bold text-slate-700 mb-6">Sentence Starters</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                                        <div>
+                                            <h4 className="font-bold text-emerald-600 mb-2">Comparing</h4>
+                                            <ul className="check-list text-slate-600">
+                                                <li><Icons.CheckCircle className="text-emerald-500 w-4 h-4"/> "Unlike today, in the 80s they..."</li>
+                                                <li><Icons.CheckCircle className="text-emerald-500 w-4 h-4"/> "Back then, it was normal to..."</li>
+                                            </ul>
+                                        </div>
+                                        <div>
+                                            <h4 className="font-bold text-amber-600 mb-2">Habits</h4>
+                                            <ul className="check-list text-slate-600">
+                                                <li><Icons.CheckCircle className="text-amber-500 w-4 h-4"/> "Teens would often..."</li>
+                                                <li><Icons.CheckCircle className="text-amber-500 w-4 h-4"/> "Families used to..."</li>
+                                            </ul>
+                                        </div>
+                                        <div>
+                                            <h4 className="font-bold text-blue-600 mb-2">Difficulty</h4>
+                                            <ul className="check-list text-slate-600">
+                                                <li><Icons.CheckCircle className="text-blue-500 w-4 h-4"/> "It took time to get used to..."</li>
+                                                <li><Icons.CheckCircle className="text-blue-500 w-4 h-4"/> "We would find it hard to..."</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Sub-Components ---
+
+        const MysteryCard = ({ title, label, img, desc, color }) => (
+            <div className="mystery-card relative h-80 rounded-2xl cursor-pointer bg-black overflow-hidden group shadow-lg">
+                <div className="mystery-cover absolute inset-0 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl flex flex-col items-center justify-center z-20 transition-opacity duration-300 group-hover:opacity-0">
+                    <div className={`text-4xl font-bold mb-2 ${color}`}>?</div>
+                    <span className="font-bold text-slate-400 tracking-widest text-sm">{label}</span>
+                </div>
+                <div className="mystery-content absolute inset-0 w-full h-full z-10">
+                    <img src={img} alt={title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                    <div className="absolute bottom-0 left-0 right-0 bg-black/80 text-white p-4 z-30">
+                        <div className="font-bold text-lg">{title}</div>
+                        <div className="text-sm text-slate-300 mt-1">{desc}</div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const GroupAccordion = ({ data }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const [selectedItem, setSelectedItem] = useState(null);
+
+            return (
+                <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm transition-all hover:shadow-md mb-4">
+                    {/* Header */}
+                    <button 
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="w-full flex items-center justify-between p-5 bg-slate-50 hover:bg-slate-100 transition-colors text-left"
+                    >
+                        <div className="flex items-center gap-4">
+                            <div className={`w-3 h-12 rounded-full ${data.color}`}></div>
+                            <div>
+                                <div className="text-sm font-bold text-slate-500 tracking-widest">{data.group}</div>
+                                <div className="text-2xl font-black font-righteous text-slate-800">{data.decade}</div>
+                            </div>
+                        </div>
+                        <div className="text-slate-400">
+                            {isOpen ? <Icons.ChevronUp /> : <Icons.ChevronDown />}
+                        </div>
+                    </button>
+
+                    {/* Content */}
+                    <div className={`accordion-content ${isOpen ? 'accordion-open' : 'accordion-closed'}`}>
+                        <div className="p-6 border-t border-slate-100 bg-slate-50/50">
+                            <p className="mb-4 text-slate-500 text-sm font-bold uppercase tracking-wide">Select a topic to research:</p>
+                            
+                            {/* Topic Buttons */}
+                            <div className="flex flex-wrap gap-3 mb-6">
+                                {data.items.map((item, idx) => (
+                                    <button 
+                                        key={idx}
+                                        onClick={() => setSelectedItem(item)}
+                                        className={`px-4 py-2 rounded-lg text-sm font-bold border-2 transition-all ${
+                                            selectedItem === item 
+                                            ? `border-${data.color.replace('bg-', '')} ${data.textColor} bg-white shadow-sm transform scale-105`
+                                            : 'border-slate-200 text-slate-600 hover:border-slate-300 bg-white'
+                                        }`}
+                                    >
+                                        {item.title}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {/* Item Details */}
+                            {selectedItem && (
+                                <div className="animate-fade-in bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+                                    <h4 className="text-2xl font-bold mb-4 text-slate-800 font-righteous">{selectedItem.title}</h4>
+                                    <div className="flex flex-col md:flex-row gap-6">
+                                        <div className="md:w-1/3">
+                                            <div className="rounded-lg overflow-hidden shadow-md h-48">
+                                                <img src={selectedItem.img} alt={selectedItem.title} className="w-full h-full object-cover" />
+                                            </div>
+                                        </div>
+                                        <div className="md:w-2/3">
+                                            <p className="text-slate-700 leading-relaxed text-lg border-l-4 border-slate-200 pl-4">
+                                                {selectedItem.text}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ScriptCard = ({ title, children, color, badgeColor, bg }) => (
+            <div className={`bg-white p-6 rounded-xl border-l-8 shadow-sm ${color}`}>
+                <span className={`text-xs font-bold uppercase tracking-wider mb-2 block ${badgeColor}`}>{title}</span>
+                <p className="text-lg text-slate-800">{children}</p>
+            </div>
+        );
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
