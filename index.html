@@ -319,15 +319,15 @@
                             <div className="animate-fade-in">
                                 <div className="text-center mb-10">
                                     <h2 className="text-3xl font-bold text-slate-800 mb-2">Artifacts from the Past</h2>
-                                    <p className="text-slate-500">Guess the object, then scratch the silver strip to reveal its name.</p>
+                                    <p className="text-slate-500">Scratch each silver card to uncover the object.</p>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    <MysteryCard title="The Walkman" label="AUDIO" color="text-indigo-500" img={imageLinks.walkman} desc={<>We <span className="text-yellow-500 font-bold">used to listen</span> to tapes.</>} />
-                                    <MysteryCard title="Floppy Disk" label="STORAGE" color="text-pink-500" img={imageLinks.floppy} desc={<>We <span className="text-yellow-500 font-bold">would save</span> 1.4MB max!</>} />
-                                    <MysteryCard title="Rotary Phone" label="PHONE" color="text-emerald-500" img={imageLinks.phone} desc={<>We <span className="text-yellow-500 font-bold">weren't used to</span> texting.</>} />
-                                    <MysteryCard title="VHS Tape" label="MOVIES" color="text-orange-500" img={imageLinks.vhs} desc={<>"Be kind, rewind!"</>} />
-                                    <MysteryCard title="Paper Map" label="GPS" color="text-blue-500" img={imageLinks.map} desc={<>We <span className="text-yellow-500 font-bold">got used to</span> reading maps.</>} />
-                                    <MysteryCard title="Typewriter" label="WRITING" color="text-red-500" img={imageLinks.typewriter} desc={<>No delete button!</>} />
+                                    <MysteryCard title="The Walkman" img={imageLinks.walkman} desc={<>We <span className="text-yellow-500 font-bold">used to listen</span> to tapes.</>} />
+                                    <MysteryCard title="Floppy Disk" img={imageLinks.floppy} desc={<>We <span className="text-yellow-500 font-bold">would save</span> 1.4MB max!</>} />
+                                    <MysteryCard title="Rotary Phone" img={imageLinks.phone} desc={<>We <span className="text-yellow-500 font-bold">weren't used to</span> texting.</>} />
+                                    <MysteryCard title="VHS Tape" img={imageLinks.vhs} desc={<>"Be kind, rewind!"</>} />
+                                    <MysteryCard title="Paper Map" img={imageLinks.map} desc={<>We <span className="text-yellow-500 font-bold">got used to</span> reading maps.</>} />
+                                    <MysteryCard title="Typewriter" img={imageLinks.typewriter} desc={<>No delete button!</>} />
                                 </div>
                             </div>
                         )}
@@ -482,18 +482,16 @@
 
         // --- Sub-Components ---
 
-        const MysteryCard = ({ title, label, img, desc, color }) => {
-            const [revealed, setRevealed] = useState(false);
+        const MysteryCard = ({ title, img, desc }) => {
+            const [stage, setStage] = useState('covered');
+            const revealed = stage === 'revealed';
             const canvasRef = useRef(null);
             const stroke = useRef(null);
 
             useEffect(() => {
                 const canvas = canvasRef.current;
                 const context = canvas.getContext('2d', { willReadFrequently: true });
-                if (!context) {
-                    setRevealed(true);
-                    return;
-                }
+                if (!context) return;
 
                 const coating = context.createLinearGradient(0, 0, canvas.width, canvas.height);
                 coating.addColorStop(0, '#cbd5e1');
@@ -503,23 +501,25 @@
                 context.fillStyle = coating;
                 context.fillRect(0, 0, canvas.width, canvas.height);
                 context.fillStyle = '#1e293b';
-                context.font = 'bold 15px sans-serif';
+                context.font = 'bold 17px sans-serif';
                 context.textAlign = 'center';
                 context.textBaseline = 'middle';
                 context.fillText('SCRATCH TO REVEAL', canvas.width / 2, canvas.height / 2);
                 context.globalCompositeOperation = 'destination-out';
-                context.lineWidth = 26;
+                context.lineWidth = 60;
                 context.lineCap = 'round';
             }, []);
 
             const reveal = () => {
                 stroke.current = null;
-                setRevealed(true);
+                setStage('revealed');
             };
 
             const scratch = (event) => {
                 const canvas = canvasRef.current;
                 const context = canvas.getContext('2d');
+                if (!context) return;
+
                 const rect = canvas.getBoundingClientRect();
                 const x = (event.clientX - rect.left) * canvas.width / rect.width;
                 const y = (event.clientY - rect.top) * canvas.height / rect.height;
@@ -533,6 +533,7 @@
                 } else {
                     context.arc(x, y, context.lineWidth / 2, 0, 2 * Math.PI);
                     context.fill();
+                    if (stage === 'covered') setStage('scratching');
                 }
                 stroke.current = { pointerId: event.pointerId, x, y };
 
@@ -541,7 +542,7 @@
                 for (let i = 3; i < pixels.length; i += 4) {
                     if (pixels[i] < 128) scratchedPixels += 1;
                 }
-                if (scratchedPixels >= canvas.width * canvas.height * 0.4) reveal();
+                if (scratchedPixels >= canvas.width * canvas.height / 3) reveal();
             };
 
             const startScratch = (event) => {
@@ -559,41 +560,42 @@
             };
 
             return (
-                <div className="mystery-card relative h-80 rounded-2xl bg-black overflow-hidden shadow-lg">
-                    <img src={img} alt={revealed ? title : `Mystery artifact in the ${label.toLowerCase()} category`} className="absolute inset-0 w-full h-full object-cover" />
-                    <div className="absolute bottom-0 inset-x-0 bg-black/80 text-white p-4">
-                        <div className="flex justify-between items-center gap-2 mb-1">
-                            <span className={`font-bold tracking-widest text-sm ${color}`}>{label}</span>
-                            <button
-                                type="button"
-                                className="text-sm text-slate-200 underline underline-offset-2 aria-disabled:no-underline"
-                                aria-label={revealed ? `${label} artifact name revealed` : `Reveal the ${label.toLowerCase()} artifact name`}
-                                aria-disabled={revealed}
-                                onClick={reveal}
-                            >
-                                {revealed ? 'Revealed' : 'Reveal name'}
-                            </button>
+                <div className="mystery-card relative h-80 rounded-2xl bg-slate-200 overflow-hidden shadow-lg">
+                    <img
+                        src={img}
+                        alt={revealed ? title : ''}
+                        aria-hidden={!revealed}
+                        className={`absolute inset-0 w-full h-full object-cover ${stage === 'covered' ? 'invisible' : ''}`}
+                    />
+                    {revealed ? (
+                        <div className="absolute bottom-0 inset-x-0 bg-black/80 text-white p-4">
+                            <div className="font-bold text-lg">{title}</div>
+                            <div className="text-sm text-slate-300 mt-1">{desc}</div>
                         </div>
-                        <div className="relative h-12 rounded-md bg-slate-900 overflow-hidden">
-                            <div className="absolute inset-0 flex items-center justify-center px-2 font-bold text-lg text-center" aria-hidden={!revealed}>{title}</div>
-                            {!revealed && (
-                                <canvas
-                                    ref={canvasRef}
-                                    width="320"
-                                    height="48"
-                                    className="artifact-scratch absolute inset-0 w-full h-full"
-                                    aria-hidden="true"
-                                    onPointerDown={startScratch}
-                                    onPointerMove={moveScratch}
-                                    onPointerUp={stopScratch}
-                                    onPointerCancel={stopScratch}
-                                    onLostPointerCapture={stopScratch}
-                                />
-                            )}
-                        </div>
-                        <div className="sr-only" aria-live="polite">{revealed ? title : ''}</div>
-                        <div className="text-sm text-slate-300 mt-1">{desc}</div>
-                    </div>
+                    ) : (
+                        <canvas
+                            ref={canvasRef}
+                            width="320"
+                            height="320"
+                            className="artifact-scratch absolute inset-0 w-full h-full"
+                            aria-hidden="true"
+                            onPointerDown={startScratch}
+                            onPointerMove={moveScratch}
+                            onPointerUp={stopScratch}
+                            onPointerCancel={stopScratch}
+                            onLostPointerCapture={stopScratch}
+                        />
+                    )}
+                    <button
+                        type="button"
+                        className={`absolute top-3 right-3 rounded-full bg-white text-slate-800 px-4 py-2 text-sm font-semibold shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 ${revealed ? 'opacity-0 focus:opacity-100 pointer-events-none' : ''}`}
+                        tabIndex={revealed ? -1 : 0}
+                        aria-disabled={revealed}
+                        onClick={revealed ? undefined : reveal}
+                    >
+                        {revealed ? 'Revealed' : 'Reveal artifact'}
+                    </button>
+                    <div className="sr-only" aria-live="polite">{revealed ? title : ''}</div>
                 </div>
             );
         };
