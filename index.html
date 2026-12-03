@@ -71,8 +71,40 @@
             Help: () => <Icon d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3 M12 17h.01" />
         };
 
+        const filmCameraQuestions = [
+            {
+                question: "What did my parents regularly pack for holidays before they started taking photos on their phones?",
+                color: "bg-yellow-100 text-yellow-900",
+                clue: ["Before digital cameras were common, my parents ", "regularly packed", " a film camera for family holidays."],
+                answer: ["My parents ", "used to pack", " a film camera for family holidays."],
+                explanation: "Regularly shows a habit. The switch to phone photos puts that habit in the past."
+            },
+            {
+                question: "What did they do after every trip to see their photos?",
+                color: "bg-orange-100 text-orange-900",
+                clue: ["", "After every trip", ", they dropped the film off at a photo shop and came back a few days later for the prints."],
+                answer: ["After every trip, they ", "would drop off", " the film at a photo shop and come back a few days later for the prints."],
+                explanation: "After every trip tells us how often they repeated the action."
+            },
+            {
+                question: "What felt strange to them when they first tried a digital camera?",
+                color: "bg-blue-100 text-blue-900",
+                clue: ["When they tried a digital camera, seeing a photo straight away ", "felt strange at first", "."],
+                answer: ["When they first tried a digital camera, they ", "weren't used to seeing", " a photo straight away."],
+                explanation: "Felt strange at first shows that seeing a photo straight away was unfamiliar to them."
+            },
+            {
+                question: "What might I need to practise before taking photos on film feels natural?",
+                color: "bg-green-100 text-green-900",
+                clue: ["", "After a few tries", ", pausing to check the light and choosing the right moment might feel more natural."],
+                answer: ["If I borrowed their film camera, I'd have to ", "get used to checking", " the light and choosing the right moment."],
+                explanation: "After a few tries tells us that checking the light and choosing the right moment can become easier with practice."
+            }
+        ];
+
         const App = () => {
             const [activeTab, setActiveTab] = useState('mystery');
+            const [pastHabit, repeatedAction, unfamiliarity, adjustment] = filmCameraQuestions;
             
             // --- EDIT IMAGES HERE ---
             const imageLinks = {
@@ -373,25 +405,59 @@
                                 <p className="text-center text-slate-500 mb-8">Read the model, then use its clues to write four sentences.</p>
 
                                 <ScriptCard title="Model · Film Cameras" color="border-indigo-500" badgeColor="text-indigo-700">
+                                    {/* Public-domain photo by Raphael.bosshard via Wikimedia Commons. */}
+                                    <img
+                                        src="https://upload.wikimedia.org/wikipedia/commons/b/ba/Canon-ae1.jpg"
+                                        alt="A Canon AE-1 film camera"
+                                        width="887"
+                                        height="540"
+                                        className="mx-auto mb-4 h-auto w-full max-w-sm rounded-lg sm:float-right sm:ml-5 sm:mr-0 sm:w-60"
+                                    />
                                     <p>
-                                        Before digital cameras were common, my parents <span className="font-bold bg-yellow-100 px-1 rounded text-yellow-800">regularly packed</span> a film camera for family holidays. It usually went in the same bag as the tickets and a spare roll of film. Now they take their holiday photos on their phones. <span className="font-bold bg-orange-100 px-1 rounded text-orange-800">After every trip</span>, they dropped the film off at a photo shop and came back a few days later for the prints. At home, they spread the photos across the table and picked their favourites for the family album.
+                                        <HighlightedSentence parts={pastHabit.clue} color={pastHabit.color} />{' '}
+                                        It usually went in the same bag as the tickets and a spare roll of film. Now they take their holiday photos on their phones.{' '}
+                                        <HighlightedSentence parts={repeatedAction.clue} color={repeatedAction.color} />{' '}
+                                        At home, they spread the photos across the table and picked their favourites for the family album.
                                     </p>
                                     <p>
-                                        Waiting for the prints was part of the routine. When they tried a digital camera, seeing a photo straight away <span className="font-bold bg-blue-100 px-1 rounded text-blue-800">felt strange at first</span>. They could check if someone had blinked and take another picture right there. With their film camera, they only found that out when the prints came back.
+                                        Waiting for the prints was part of the routine.{' '}
+                                        <HighlightedSentence parts={unfamiliarity.clue} color={unfamiliarity.color} />{' '}
+                                        They could check if someone had blinked and take another picture right there. With their film camera, they only found that out when the prints came back.
                                     </p>
                                     <p>
-                                        If I borrowed their old camera today, I might find it hard to slow down. With my phone, I often take several pictures and pick the best one later. A roll of film only gives you a limited number of photos. <span className="font-bold bg-green-100 px-1 rounded text-green-800">After a few tries</span>, pausing to check the light and choosing the right moment might feel more natural.
+                                        If I borrowed their old camera today, I might find it hard to slow down. With my phone, I often take several pictures and pick the best one later. A roll of film only gives you a limited number of photos.{' '}
+                                        <HighlightedSentence parts={adjustment.clue} color={adjustment.color} />
                                     </p>
                                 </ScriptCard>
 
                                 <section className="mt-6 rounded-xl border border-indigo-100 bg-indigo-50/60 p-6">
                                     <h3 className="text-xl font-bold text-slate-800 mb-2">Guiding questions</h3>
-                                    <p className="text-slate-600 mb-4">Answer each question in one sentence. Match each answer to a different form in the Toolkit.</p>
-                                    <ol className="list-decimal pl-5 space-y-3 text-slate-800">
-                                        <li>What did my parents regularly pack for holidays before they started taking photos on their phones?</li>
-                                        <li>What did they do after every trip to see their photos?</li>
-                                        <li>What felt strange to them when they first tried a digital camera?</li>
-                                        <li>What might I need to practise before taking photos on film feels natural?</li>
+                                    <p className="text-slate-600 mb-4">Try one sentence per question using a different Toolkit form each time. Then reveal the answers to compare.</p>
+                                    <ol className="list-decimal pl-5 space-y-5 text-slate-800">
+                                        {filmCameraQuestions.map(({ question, color, clue, answer, explanation }) => (
+                                            <li key={question}>
+                                                <p className="font-semibold">{question}</p>
+                                                <details className="group mt-2 rounded-lg border border-indigo-100 bg-white">
+                                                    <summary className="cursor-pointer rounded-lg px-3 py-2 font-semibold text-indigo-700">
+                                                        <span className="group-open:hidden">Show answer</span>
+                                                        <span className="hidden group-open:inline">Hide answer</span>
+                                                    </summary>
+                                                    <div className="border-t border-indigo-100 px-3 py-4">
+                                                        <dl className="grid gap-4 sm:grid-cols-2">
+                                                            <div>
+                                                                <dt className="mb-1 font-semibold text-slate-700">Clue in the reading</dt>
+                                                                <dd><HighlightedSentence parts={clue} color={color} /></dd>
+                                                            </div>
+                                                            <div>
+                                                                <dt className="mb-1 font-semibold text-slate-700">Model answer</dt>
+                                                                <dd><HighlightedSentence parts={answer} color={color} /></dd>
+                                                            </div>
+                                                        </dl>
+                                                        <p className="mt-3 text-slate-600">{explanation}</p>
+                                                    </div>
+                                                </details>
+                                            </li>
+                                        ))}
                                     </ol>
                                     <p className="mt-4 text-slate-600">Adapt these questions to your Mission item, then write one sentence for each.</p>
                                 </section>
@@ -678,10 +744,14 @@
             );
         };
 
+        const HighlightedSentence = ({ parts: [before, highlight, after], color }) => (
+            <>{before}<mark className={`rounded px-1 font-bold ${color}`}>{highlight}</mark>{after}</>
+        );
+
         const ScriptCard = ({ title, children, color, badgeColor }) => (
             <div className={`bg-white p-6 rounded-xl border-l-8 shadow-sm ${color}`}>
                 <span className={`text-xs font-bold uppercase tracking-wider mb-2 block ${badgeColor}`}>{title}</span>
-                <div className="space-y-4 text-lg leading-relaxed text-slate-800">{children}</div>
+                <div className="flow-root space-y-4 text-lg leading-relaxed text-slate-800">{children}</div>
             </div>
         );
 
