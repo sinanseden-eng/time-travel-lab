@@ -370,14 +370,31 @@
                         {activeTab === 'scripting' && (
                             <div className="animate-fade-in max-w-3xl mx-auto">
                                 <h2 className="text-2xl font-bold text-center mb-2 text-slate-800">Scripting Lab</h2>
-                                <p className="text-center text-slate-500 mb-8">Read the model, then write four sentences about your own item.</p>
+                                <p className="text-center text-slate-500 mb-8">Read the model, then use its clues to write four sentences.</p>
 
                                 <ScriptCard title="Model · Film Cameras" color="border-indigo-500" badgeColor="text-indigo-700">
-                                    Before digital cameras, my parents <span className="font-bold bg-yellow-100 px-1 rounded text-yellow-800">used to take</span> their holiday photos on film.{' '}
-                                    After each trip, they <span className="font-bold bg-orange-100 px-1 rounded text-orange-800">would take</span> the film to a shop and come back later for the prints.{' '}
-                                    For them, seeing a photo straight away seemed strange.{' '}
-                                    If I borrowed a film camera today, I might need a few tries before choosing each shot carefully felt natural.
+                                    <p>
+                                        Before digital cameras were common, my parents <span className="font-bold bg-yellow-100 px-1 rounded text-yellow-800">regularly packed</span> a film camera for family holidays. It usually went in the same bag as the tickets and a spare roll of film. Now they take their holiday photos on their phones. <span className="font-bold bg-orange-100 px-1 rounded text-orange-800">After every trip</span>, they dropped the film off at a photo shop and came back a few days later for the prints. At home, they spread the photos across the table and picked their favourites for the family album.
+                                    </p>
+                                    <p>
+                                        Waiting for the prints was part of the routine. When they tried a digital camera, seeing a photo straight away <span className="font-bold bg-blue-100 px-1 rounded text-blue-800">felt strange at first</span>. They could check if someone had blinked and take another picture right there. With their film camera, they only found that out when the prints came back.
+                                    </p>
+                                    <p>
+                                        If I borrowed their old camera today, I might find it hard to slow down. With my phone, I often take several pictures and pick the best one later. A roll of film only gives you a limited number of photos. <span className="font-bold bg-green-100 px-1 rounded text-green-800">After a few tries</span>, pausing to check the light and choosing the right moment might feel more natural.
+                                    </p>
                                 </ScriptCard>
+
+                                <section className="mt-6 rounded-xl border border-indigo-100 bg-indigo-50/60 p-6">
+                                    <h3 className="text-xl font-bold text-slate-800 mb-2">Guiding questions</h3>
+                                    <p className="text-slate-600 mb-4">Answer each question in one sentence. Match each answer to a different form in the Toolkit.</p>
+                                    <ol className="list-decimal pl-5 space-y-3 text-slate-800">
+                                        <li>What did my parents regularly pack for holidays before they started taking photos on their phones?</li>
+                                        <li>What did they do after every trip to see their photos?</li>
+                                        <li>What felt strange to them when they first tried a digital camera?</li>
+                                        <li>What might I need to practise before taking photos on film feels natural?</li>
+                                    </ol>
+                                    <p className="mt-4 text-slate-600">Adapt these questions to your Mission item, then write one sentence for each.</p>
+                                </section>
                             </div>
                         )}
 
@@ -664,7 +681,7 @@
         const ScriptCard = ({ title, children, color, badgeColor }) => (
             <div className={`bg-white p-6 rounded-xl border-l-8 shadow-sm ${color}`}>
                 <span className={`text-xs font-bold uppercase tracking-wider mb-2 block ${badgeColor}`}>{title}</span>
-                <p className="text-lg leading-relaxed text-slate-800">{children}</p>
+                <div className="space-y-4 text-lg leading-relaxed text-slate-800">{children}</div>
             </div>
         );
 
